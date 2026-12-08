@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carolina Perez-Siam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, confident, the work speaks; the page is a white wall in a gallery.
+   IDEA: a screensaver left running on a studio monitor: project discs drift and bounce.
+   PICTURE: the floating hero-image circles themselves, weaving above and behind the list.
+   COLOUR and TYPE: white ground, near-black ink, one green dot; Inter at list size.
+   LAYOUT: filter top left, name fixed top right, list down the left, circles across the whole viewport. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#9a9a9a,#6a6a6a);--line:light-dark(#e8e8e8,#262626);--chip:light-dark(#f3f3f3,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* day/night follows the sun where the viewer is (set by the script in <head>), ahead of any light/dark setting */
+:root[data-sky=day]{color-scheme:light}:root[data-sky=night]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(17px,2.1vw,26px)/1.32 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color 1.2s,color 1.2s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1faa4a;outline-offset:3px;border-radius:4px}
+
+/* ---------- fixed chrome ---------- */
+.me{position:fixed;top:clamp(16px,3vw,40px);right:clamp(16px,3vw,44px);z-index:10;display:flex;align-items:center;gap:.4em;padding:6px 0;min-height:44px}
+.me:hover .nm{text-decoration:underline;text-underline-offset:4px}
+.dot{font-size:1em;line-height:1}
+.filter{position:fixed;top:clamp(16px,3vw,40px);left:clamp(16px,3vw,44px);z-index:10;display:flex;align-items:center;gap:12px}
+.fbtn{width:48px;height:48px;border:0;border-radius:6px;background:var(--chip);display:grid;place-items:center;cursor:pointer}
+.fbtn svg{width:30px;height:30px}
+.fbtn[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.flabel{font-size:15px;color:var(--mute)}
+.panel{position:absolute;top:58px;left:0;display:flex;flex-wrap:wrap;gap:8px;width:min(80vw,440px);padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.panel[hidden]{display:none}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;font-size:15px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- list ---------- */
+main{position:relative;z-index:2;padding:clamp(120px,17vh,180px) clamp(16px,3vw,44px) 80px;pointer-events:none}
+main{text-align:center;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding-top:80px;padding-bottom:80px;box-sizing:border-box}
+.list{list-style:none;margin:0;padding:0;display:inline-block}
+.list li{transition:opacity .4s}
+.list a{display:inline-block;pointer-events:auto;padding:1px 0}
+.list a:focus-visible .pn{text-decoration:underline;text-underline-offset:4px}
+.list li.off{opacity:.22}
+@media(hover:hover){.list a:hover .pn{text-decoration:underline;text-underline-offset:4px}.list li.off:hover{opacity:.6}}
+.note{position:fixed;bottom:12px;right:clamp(16px,3vw,44px);z-index:10;font-size:13px;color:var(--mute)}
+
+/* ---------- circles ---------- */
+.c{position:fixed;top:0;left:0;z-index:1;width:var(--d);height:var(--d);border-radius:50%;background:center/cover no-repeat;pointer-events:auto;cursor:pointer;will-change:transform;transition:opacity .4s,filter .4s;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.c.fg{z-index:3}
+.c .in{display:block;width:100%;height:100%;border-radius:50%;background:center/cover no-repeat;transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+.c.off{opacity:0;pointer-events:none}
+/* hover: the chosen bubble grows where it is; the list rises above every bubble so the row stays readable */
+body.hovering main{z-index:5;mix-blend-mode:difference;color:#fff}
+:root[data-sky=night] .panel{box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.c.hot{z-index:4;opacity:1;filter:none}
+.c.hot .in{transform:scale(var(--k,6))}
+body.row-hover .c.hot{pointer-events:none}
+
+/* ---------- inner pages (prototype stand-ins) ---------- */
+.view{position:relative;z-index:4;padding:clamp(110px,15vh,160px) clamp(16px,3vw,44px) 80px;max-width:1240px}
+.view[hidden]{display:none}
+.back-link{display:inline-block;font-size:16px;color:var(--mute);margin-bottom:28px;min-height:44px;padding-top:10px}
+.back-link:hover{color:var(--ink)}
+.hero{width:100%;aspect-ratio:16/9;border-radius:4px;background:center/cover no-repeat}
+.view h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:500;margin:28px 0 8px;text-wrap:balance}
+.view .meta{font-size:16px;color:var(--mute)}
+.view p{font-size:17px;line-height:1.55;max-width:62ch}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
+.about dl{font-size:17px;display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}
+.about dt{color:var(--mute)}
+/* ---------- project page ---------- */
+#project[hidden]{display:none}
+.phead{position:fixed;top:clamp(16px,3vw,40px);left:clamp(16px,3vw,44px);right:calc(clamp(16px,3vw,44px) + 2em);z-index:1;display:flex;align-items:center;gap:.4em;min-height:44px;padding:6px 0}
+.pb{display:inline-block;flex:none;width:1em;height:1em;border-radius:50%;border:0;padding:0;background:center/cover no-repeat;cursor:pointer}
+.phead .pb{width:1.05em;height:1.05em}
+.assets{position:relative;z-index:2;width:min(560px,64vw);margin:0 auto;padding:clamp(110px,16vh,150px) 0 clamp(120px,18vh,200px);display:grid;gap:clamp(16px,2.5vw,32px)}
+.assets img,.assets video{display:block;width:100%;height:auto;background:var(--chip)}
+.vimeo{position:relative;aspect-ratio:16/9;background:#000}
+.vwrap{position:relative}.vcard{position:relative;background:#111;display:grid;place-items:center}
+.watch{position:absolute;left:12px;bottom:12px;font-size:15px;color:#fff;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+.vcard .watch{position:static;font-size:17px}.watch:hover{background:#000}.vimeo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pnav{position:fixed;bottom:clamp(16px,3vw,28px);z-index:6;display:flex;align-items:center;gap:14px}
+.pnav.prev{left:clamp(16px,2vw,24px)}.pnav.next{right:clamp(16px,2vw,24px)}
+.pb.big{width:clamp(56px,7.5vw,84px);height:clamp(56px,7.5vw,84px);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.pnav:hover .pb.big,.pnav:focus-visible .pb.big{transform:scale(1.08)}
+.tip{font-size:clamp(15px,1.5vw,19px);white-space:nowrap;background:var(--bg);padding:4px 10px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+.pnav:hover .tip,.pnav:focus-visible .tip{opacity:1;transform:none}
+body.proj .nm,body.proj .note{display:none}
+/* full-screen view of one photo or video; the four corner controls stay on top */
+.assets img,.assets .vwrap video,.assets>video{cursor:zoom-in}
+#fs{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;cursor:zoom-out}
+#fs[hidden]{display:none}#fs:focus{outline:none}
+.fsi{height:100vh;height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+#fs img,#fs video{display:block;width:100%;height:100%;object-fit:contain;background:var(--bg)}
+body.fs{overflow:hidden}
+body.fs .phead{z-index:9;mix-blend-mode:difference;color:#fff}
+body.fs .me{mix-blend-mode:difference;color:#fff}
+body.fs .pnav{z-index:9}
+.fscount{position:fixed;left:50%;bottom:clamp(16px,3vw,28px);transform:translateX(-50%);z-index:9;font-size:14px;font-variant-numeric:tabular-nums;mix-blend-mode:difference;color:#fff;min-height:44px;display:flex;align-items:center}
+
+body.inner .c,body.inner main,body.inner .filter{display:none}
+
+@media(max-width:600px){
+  .me{font-size:16px}
+  .list{font-size:18px}
+  .about{grid-template-columns:1fr}
+  .assets{width:calc(100vw - 32px)}
+  .tip{display:none}
+}
+@media(prefers-reduced-motion:reduce){.c .in,.list li{transition:none}}
+</style>
+<script>
+{
+/* DAY / NIGHT: white background between sunrise and sunset where the viewer is, black otherwise.
+   No location prompt: the place is estimated from the device's time zone (city table below,
+   otherwise from its UTC offset), then sunrise/sunset is worked out for today. Re-checked every minute. */
+const ZONES = {'America/New_York':[40.7,-74],'America/Chicago':[41.9,-87.6],'America/Denver':[39.7,-105],'America/Phoenix':[33.4,-112],
+  'America/Los_Angeles':[34,-118.2],'America/Anchorage':[61.2,-149.9],'Pacific/Honolulu':[21.3,-157.9],'America/Toronto':[43.7,-79.4],
+  'America/Vancouver':[49.3,-123.1],'America/Mexico_City':[19.4,-99.1],'America/Puerto_Rico':[18.4,-66.1],'America/Bogota':[4.7,-74.1],
+  'America/Lima':[-12,-77],'America/Santiago':[-33.4,-70.6],'America/Argentina/Buenos_Aires':[-34.6,-58.4],'America/Sao_Paulo':[-23.5,-46.6],
+  'Europe/London':[51.5,-0.1],'Europe/Dublin':[53.3,-6.3],'Europe/Lisbon':[38.7,-9.1],'Europe/Madrid':[40.4,-3.7],'Europe/Paris':[48.9,2.35],
+  'Europe/Berlin':[52.5,13.4],'Europe/Rome':[41.9,12.5],'Europe/Amsterdam':[52.4,4.9],'Europe/Stockholm':[59.3,18.1],'Europe/Athens':[38,23.7],
+  'Europe/Istanbul':[41,29],'Europe/Moscow':[55.8,37.6],'Africa/Lagos':[6.5,3.4],'Africa/Cairo':[30,31.2],'Africa/Johannesburg':[-26.2,28],
+  'Africa/Nairobi':[-1.3,36.8],'Asia/Dubai':[25.2,55.3],'Asia/Kolkata':[22.6,88.4],'Asia/Singapore':[1.35,103.8],'Asia/Shanghai':[31.2,121.5],
+  'Asia/Hong_Kong':[22.3,114.2],'Asia/Tokyo':[35.7,139.7],'Asia/Seoul':[37.6,127],'Australia/Sydney':[-33.9,151.2],
+  'Australia/Melbourne':[-37.8,145],'Australia/Perth':[-32,115.9],'Pacific/Auckland':[-36.8,174.8]};
+let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+const south = /^(Australia|Antarctica)\/|Auckland|Johannesburg|Santiago|Buenos_Aires|Sao_Paulo|Lima|Montevideo/.test(tz);
+const [lat, lon] = ZONES[tz] || [south ? -33 : 35, -new Date().getTimezoneOffset() / 4];
+const rad = Math.PI / 180;
+function isDay(now) {
+  const jd = now / 864e5 + 2440587.5, n = Math.round(jd - 2451545 - 0.0008 + lon / 360);
+  const J = n + 0.0008 - lon / 360, M = (357.5291 + 0.98560028 * J) % 360;
+  const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+  const L = (M + C + 282.9372) % 360;
+  const transit = 2451545 + J + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
+  const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad));
+  const cosW = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+  if (cosW <= -1) return true;             // midnight sun
+  if (cosW >= 1) return false;             // polar night
+  const w = Math.acos(cosW) / rad / 360, t = (jd - 2451545) - (transit - 2451545);
+  return Math.abs(t) < w;                  // within half a day-length of solar noon
+}
+const set = () => document.documentElement.dataset.sky = isDay(Date.now()) ? 'day' : 'night';
+set(); setInterval(set, 60000);
+addEventListener('visibilitychange', () => { if (!document.hidden) set(); });
+}
+</script>
+</head>
+<body>
+
+<a class="me" id="me" href="#about" aria-label="About and contact"><span class="nm">Carolina Perez-Siam</span><span class="dot" aria-hidden="true">🟢</span></a>
+
+<div class="filter">
+  <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="panel" aria-label="Filter projects">
+    <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h22M4 15h22M4 22h22"/><circle cx="10" cy="8" r="2.6" fill="currentColor"/><circle cx="18" cy="15" r="2.6" fill="currentColor"/><circle cx="10" cy="22" r="2.6" fill="currentColor"/></svg>
+  </button>
+  <span class="flabel" id="flabel"></span>
+  <div class="panel" id="panel" hidden role="group" aria-label="Categories"></div>
+</div>
+
+<div id="circles" aria-hidden="true"></div>
+<main id="home"><ul class="list" id="list"></ul></main>
+
+<section id="project" hidden>
+  <div class="phead">
+    <button class="pb" id="ptop" aria-label="Back to the top of this project"></button>
+    <span id="ptitle"></span>
+  </div>
+  <div class="assets" id="assets"></div>
+  <div id="fs" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Full screen view"><div id="fsm"></div><span class="fscount" id="fsc" aria-live="polite"></span></div>
+  <a class="pnav prev" id="pprev"><span class="pb big"></span><span class="tip"></span></a>
+  <a class="pnav next" id="pnext"><span class="tip"></span><span class="pb big"></span></a>
+</section>
+<section class="view" id="aboutv" hidden>
+  <a class="back-link" href="#">← All projects</a>
+  <div class="about">
+    <div>
+      <h1>Carolina Perez-Siam</h1>
+      <p>Sample bio. A short paragraph about who you are, the kind of work you make, and the teams and clients you make it with. Swap this for your own words.</p>
+    </div>
+    <div>
+      <h1 style="visibility:hidden" aria-hidden="true">.</h1>
+      <dl>
+        <dt>Email</dt><dd>hello@example.com</dd>
+        <dt>Instagram</dt><dd>@yourhandle</dd>
+        <dt>Based in</dt><dd>City, Country</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+
+<script>
+{
+/* =====================================================================
+   PROJECTS: edit this list to swap in real content.
+   - slug: used in the link (#slug) and should be unique
+   - assets: the project page's photos / videos / gifs, top to bottom.
+       An image or gif is just its path. A video is {video, poster, vimeo, title, ratio}:
+       video/poster = short silent preview loop; vimeo = the Vimeo id or link;
+       ratio = '16/9' (default), '9/16', '4/5'... The FIRST asset is the hero.
+   - thumb: small copy of the hero used for the bubbles (optional, loads faster)
+   - focus: which part of the thumb sits in the middle of the bubble, e.g. '50% 60%'
+   - categories: any of Favorites, Film, OOH, Live Show, Sports, Music
+   - released: 'YYYY-MM' of the music release; the list is sorted newest first by this
+   ===================================================================== */
+const CATEGORIES = ['Favorites','Film','OOH','Live Show','Sports','Music'];
+/* FAVORITES: slugs of the projects shown on the landing page by default, in PAPO's order (top = first).
+   While this list is empty the page opens on All. */
+/* HIDDEN: slugs taken off the live site for now (set from PAPO's control page). Their work stays in this file. */
+const HIDDEN = [];
+/* ORDER: PAPO's project order from the control page (top = first). Empty = favorites first, then newest release. */
+const ORDER = ['travis-scott-fcb-x-spotify', 'lady-gaga-mayhem', 'addison-rae-addison', 'rosalia-motomami', 'bad-bunny-un-verano-sin-ti', 'bad-bunny-debi-tirar-mas-fotos', 'charli-xcx-troye-sivan-sweat', 'doja-cat-scarlet', 'billie-eilish-hit-me-hard-and-soft', 'st-vincent-daddys-home', 'kali-uchis-sin-miedo', 'notorious-big-big-life-lessons', 'billie-eilish-happier-than-ever', 'spotify-wrapped-2020', 'sech-se-va-viral'];
+const FAVORITES = ['rosalia-motomami', 'travis-scott-fcb-x-spotify', 'addison-rae-addison', 'lady-gaga-mayhem', 'bad-bunny-un-verano-sin-ti', 'bad-bunny-debi-tirar-mas-fotos', 'charli-xcx-troye-sivan-sweat', 'doja-cat-scarlet', 'billie-eilish-hit-me-hard-and-soft', 'st-vincent-daddys-home', 'kali-uchis-sin-miedo', 'notorious-big-big-life-lessons'];
+const PROJECTS = [
+  {slug:'kali-uchis-sin-miedo', released:'2020-11', client:'Kali Uchis', project:'Sin Miedo', categories:['OOH','Music','Film'],
+   thumb:'projects/kali-uchis-sin-miedo/thumb.jpg', focus:'50% 60%',
+   assets:[{video:'projects/kali-uchis-sin-miedo/spot-60-preview.mp4', poster:'projects/kali-uchis-sin-miedo/spot-60-poster.jpg', vimeo:'488982214', title:'Kali Uchis: SIN MIEDO (DEL AMOR Y OTROS DEMONIOS) ∞'}, {video:'projects/kali-uchis-sin-miedo/film-full-preview.mp4', poster:'projects/kali-uchis-sin-miedo/film-full-poster.jpg', vimeo:''}, {video:'projects/kali-uchis-sin-miedo/spot-15-01-preview.mp4', poster:'projects/kali-uchis-sin-miedo/spot-15-01-poster.jpg', vimeo:''}, {video:'projects/kali-uchis-sin-miedo/spot-15-02-preview.mp4', poster:'projects/kali-uchis-sin-miedo/spot-15-02-poster.jpg', vimeo:''}, 'projects/kali-uchis-sin-miedo/ooh-miami.jpg', 'projects/kali-uchis-sin-miedo/ooh-nyc.jpg']},
+  {slug:'billie-eilish-happier-than-ever', released:'2021-07', client:'Billie Eilish', project:'Happier Than Ever', categories:['Music','Live Show','Film'],
+   thumb:'projects/billie-eilish-happier-than-ever/thumb.jpg', focus:'50% 50%',
+   assets:['projects/billie-eilish-happier-than-ever/film-still-closeup.jpg', {video:'projects/billie-eilish-happier-than-ever/anthem-60-preview.mp4', poster:'projects/billie-eilish-happier-than-ever/anthem-60-poster.jpg', vimeo:'688084077', title:'Billie Eilish: Happier Than Ever', ratio:'1920/1409'}, 'projects/billie-eilish-happier-than-ever/destination-sign.jpg', 'projects/billie-eilish-happier-than-ever/mirror-lipstick.jpg', 'projects/billie-eilish-happier-than-ever/film-still-chair.jpg']},
+  {slug:'st-vincent-daddys-home', released:'2021-05', client:'St. Vincent', project:"Daddy's Home", categories:['Music'],
+   thumb:'projects/st-vincent-daddys-home/thumb.jpg', focus:'40% 62%',
+   assets:['projects/st-vincent-daddys-home/newspaper-photo.jpg', 'projects/st-vincent-daddys-home/cover.jpg', 'projects/st-vincent-daddys-home/pages-2-3.jpg', 'projects/st-vincent-daddys-home/pages-4-5.jpg', 'projects/st-vincent-daddys-home/pages-6-7.jpg', 'projects/st-vincent-daddys-home/page-8.jpg']},
+  {slug:'notorious-big-big-life-lessons', released:'2022-03', client:'Notorious B.I.G.', project:'Big Life Lessons', categories:['Music'],
+   thumb:'projects/notorious-big-big-life-lessons/thumb.jpg', focus:'50% 50%',
+   assets:[{vimeo:'694443655', title:'Notorious B.I.G: Life After Death'}, 'projects/notorious-big-big-life-lessons/two-tablets.jpg', 'projects/notorious-big-big-life-lessons/left-tablet.jpg', 'projects/notorious-big-big-life-lessons/right-tablet.jpg', 'projects/notorious-big-big-life-lessons/stone-texture.jpg']},
+  /* photos below come from PAPO's drive (2026-12-02); D'Addario and Chase still have none. 'released' is the drive folder date or album date; D'Addario, Chase, UA and VW still use the Vimeo upload month */
+  {slug:'sech-se-va-viral', released:'2020-06', client:'Sech', project:'Se Va Viral', categories:['Music','Film'],
+   thumb:'projects/sech-se-va-viral/thumb.jpg', focus:'45% 45%',
+    assets:[{vimeo:'435766323', title:'Sech: Se Va Viral'}, 'projects/sech-se-va-viral/01-bear-driving.jpg', 'projects/sech-se-va-viral/02-stills-grid.jpg', 'projects/sech-se-va-viral/03-still-mushrooms.jpg', 'projects/sech-se-va-viral/04-still-car.jpg', 'projects/sech-se-va-viral/05-still-phone.jpg', 'projects/sech-se-va-viral/06-ooh-times-square-art.jpg']},
+  {slug:'spotify-wrapped-2020', released:'2020-12', client:'Spotify', project:'Wrapped 2020', categories:['OOH','Music'],
+   thumb:'projects/spotify-wrapped-2020/thumb.jpg', focus:'50% 50%',
+   assets:['projects/spotify-wrapped-2020/01-gamh-dualipa.jpg', 'projects/spotify-wrapped-2020/02-aladdin-childishgambino.jpg', 'projects/spotify-wrapped-2020/03-bimbos-thestrokes.jpg', 'projects/spotify-wrapped-2020/04-globe-yaeji.jpg', 'projects/spotify-wrapped-2020/05-granada-thekillers.jpg', 'projects/spotify-wrapped-2020/06-magicbag-phoebebridgers.jpg', 'projects/spotify-wrapped-2020/07-mayan-rosalia.jpg', 'projects/spotify-wrapped-2020/08-rialto-rtj.jpg', 'projects/spotify-wrapped-2020/09-riverside-aliciakeys.jpg']},
+  {slug:'rosalia-motomami', released:'2022-03', client:'Rosalía', project:'Motomami', categories:['OOH','Music','Film'],
+   thumb:'projects/rosalia-motomami/thumb.jpg', focus:'50% 50%',
+   assets:[{video:'projects/rosalia-motomami/motomami-main-preview.mp4', poster:'projects/rosalia-motomami/motomami-main-poster.jpg', vimeo:'689780407', title:'Rosalía: MOTOMAMI'}, 'projects/rosalia-motomami/milan-day.jpg', 'projects/rosalia-motomami/milan-night.jpg']},
+  {slug:'bad-bunny-un-verano-sin-ti', released:'2022-05', client:'Bad Bunny', project:'Un Verano Sin Ti', categories:['OOH','Music','Film'],
+   thumb:'projects/bad-bunny-un-verano-sin-ti/thumb.jpg', focus:'54% 50%',
+   assets:[{vimeo:'711650035', title:'Bad Bunny: Teaser'}, 'projects/bad-bunny-un-verano-sin-ti/red-shirt-portrait.jpg', 'projects/bad-bunny-un-verano-sin-ti/blue-portrait.jpg', 'projects/bad-bunny-un-verano-sin-ti/diptych.jpg', {video:'projects/bad-bunny-un-verano-sin-ti/spot-15-sun-preview.mp4', poster:'projects/bad-bunny-un-verano-sin-ti/spot-15-sun-poster.jpg', vimeo:'711592740', title:'Bad Bunny: Sky', ratio:'4/3'}, {video:'projects/bad-bunny-un-verano-sin-ti/spot-15-water-preview.mp4', poster:'projects/bad-bunny-un-verano-sin-ti/spot-15-water-poster.jpg', vimeo:'711592308', title:'Bad Bunny: Water', ratio:'4/3'}, {vimeo:'711593153', title:'Bad Bunny: Elements'}, 'projects/bad-bunny-un-verano-sin-ti/ooh-la.jpg', 'projects/bad-bunny-un-verano-sin-ti/ooh-nyc.jpg']},
+  {slug:'addison-rae-addison', released:'2025-06', client:'Addison Rae', project:'Addison', categories:['Live Show','Music'],
+   thumb:'projects/addison-rae-addison/thumb.jpg', focus:'50% 50%',
+   assets:[{video:'projects/addison-rae-addison/fame-is-a-gun-preview.mp4', poster:'projects/addison-rae-addison/fame-is-a-gun-poster.jpg', vimeo:'1251912898', title:'Addison Rae: Fame is a Gun'}, 'projects/addison-rae-addison/photo-4.jpg', 'projects/addison-rae-addison/photo-2.jpg', 'projects/addison-rae-addison/photo-6.jpg', 'projects/addison-rae-addison/photo-3.jpg', 'projects/addison-rae-addison/photo-5.jpg']},
+  {slug:'bad-bunny-debi-tirar-mas-fotos', released:'2025-01', client:'Bad Bunny', project:'Debí Tirar Más Fotos', categories:['Live Show','Music'],
+   thumb:'projects/bad-bunny-debi-tirar-mas-fotos/thumb.jpg', focus:'50% 45%',
+   assets:['projects/bad-bunny-debi-tirar-mas-fotos/photo-1.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-4.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-5.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-7.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-6.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-2.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-8.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-3.jpg']},
+  {slug:'billie-eilish-hit-me-hard-and-soft', released:'2024-05', client:'Billie Eilish', project:'Hit Me Hard And Soft', categories:['Live Show','Music','Film'],
+   thumb:'projects/billie-eilish-hit-me-hard-and-soft/thumb.jpg', focus:'52% 55%',
+   assets:['projects/billie-eilish-hit-me-hard-and-soft/photo-1.jpg', 'projects/billie-eilish-hit-me-hard-and-soft/photo-2.jpg', 'projects/billie-eilish-hit-me-hard-and-soft/photo-3.jpg',
+     {video:'projects/billie-eilish-hit-me-hard-and-soft/recap-sizzle-preview.mp4', poster:'projects/billie-eilish-hit-me-hard-and-soft/recap-sizzle-poster.jpg', vimeo:''},
+     {video:'projects/billie-eilish-hit-me-hard-and-soft/lunch-visuals-preview.mp4', poster:'projects/billie-eilish-hit-me-hard-and-soft/lunch-visuals-poster.jpg', vimeo:''}]},
+  {slug:'charli-xcx-troye-sivan-sweat', released:'2024-09', client:'Charli XCX & Troye Sivan', project:'SWEAT', categories:['Live Show','Music'],
+   thumb:'projects/charli-xcx-troye-sivan-sweat/thumb.jpg', focus:'50% 45%',
+   assets:['projects/charli-xcx-troye-sivan-sweat/photo-1.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-2.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-3.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-4.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-5.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-6.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-7.jpg']},
+  {slug:'doja-cat-scarlet', released:'2023-09', client:'Doja Cat', project:'Scarlet', categories:['Live Show','Music'],
+   thumb:'projects/doja-cat-scarlet/thumb.jpg', focus:'50% 30%',
+   assets:['projects/doja-cat-scarlet/photo-1.jpg', {video:'projects/doja-cat-scarlet/scarlet-experience-preview.mp4', poster:'projects/doja-cat-scarlet/scarlet-experience-poster.jpg', vimeo:'1144939287', title:'Doja Cat X Scarlet Experience'}, 'projects/doja-cat-scarlet/photo-2.jpg', 'projects/doja-cat-scarlet/photo-3.jpg', 'projects/doja-cat-scarlet/photo-4.jpg', 'projects/doja-cat-scarlet/photo-5.jpg', 'projects/doja-cat-scarlet/photo-6.jpg', 'projects/doja-cat-scarlet/photo-7.jpg', 'projects/doja-cat-scarlet/photo-8.jpg']},
+  {slug:'travis-scott-fcb-x-spotify', released:'2025-05', client:'Travis Scott', project:'FCB x Spotify', categories:['Live Show','Sports','Music'],
+   thumb:'projects/travis-scott-fcb-x-spotify/thumb.jpg', focus:'50% 50%',
+   assets:[{vimeo:'1087176336', title:'Travis Scott: FCB Takeover Campaign Film'}, 'projects/travis-scott-fcb-x-spotify/photo-6.jpg', 'projects/travis-scott-fcb-x-spotify/photo-3.jpg', 'projects/travis-scott-fcb-x-spotify/photo-5.jpg', 'projects/travis-scott-fcb-x-spotify/photo-4.jpg', {vimeo:'1092205087', title:'Travis Scott: FCB Collab Performance'}]},
+  {slug:'lady-gaga-mayhem', released:'2025-03', client:'Lady Gaga', project:'Mayhem', categories:['Live Show','Music'],
+   thumb:'projects/lady-gaga-mayhem/thumb.jpg', focus:'49% 50%',
+   assets:[{vimeo:'1252866766', title:'Lady Gaga: Mayhem'}, 'projects/lady-gaga-mayhem/photo-1.jpg', 'projects/lady-gaga-mayhem/photo-2.jpg', 'projects/lady-gaga-mayhem/photo-4.jpg', 'projects/lady-gaga-mayhem/photo-5.jpg', {vimeo:'1252867944', title:'Lady Gaga: Press Conference'}]},
+];
+
+/* ---------- placeholder hero images (generated, so no hosting needed) ---------- */
+const PAL = [['#ff5a36','#ffd23f','#1b1b3a'],['#0f4c81','#7ec8e3','#f5f0e1'],['#2d6a4f','#b7e4c7','#081c15'],['#e63946','#f1faee','#1d3557'],['#7b2cbf','#ff9e00','#10002b'],['#ff7aa2','#ffd6e0','#3a0ca3'],['#14213d','#fca311','#e5e5e5'],['#f4a261','#e76f51','#264653'],['#3a5a40','#dad7cd','#a3b18a'],['#03071e','#dc2f02','#ffba08'],['#00b4d8','#caf0f8','#023e8a'],['#6d597a','#e56b6f','#eaac8b']];
+const ph = (i, k = 0, W = 800, H = 900) => {
+  const [a,b,c] = PAL[i % PAL.length], r = (i*47 + k*70)%360, j = i + k*5;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="g" gradientTransform="rotate(${r} .5 .5)"><stop offset="0" stop-color="${k%2?b:a}"/><stop offset="1" stop-color="${k%2?a:b}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/><circle cx="${W*(.38+(j*61%30)/100)}" cy="${H*(.36+(j*37%25)/100)}" r="${Math.min(W,H)*(.22+(j*13%12)/100)}" fill="${c}" opacity=".85"/><rect x="0" y="${H*(.68+(j*17%14)/100)}" width="${W}" height="${H}" fill="${c}" opacity=".25"/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+};
+for (let i = PROJECTS.length - 1; i >= 0; i--) if (HIDDEN.includes(PROJECTS[i].slug)) PROJECTS.splice(i, 1);   // hidden projects drop off the site
+PROJECTS.sort((a, b) => (b.released || '').localeCompare(a.released || ''));   // newest release first
+const isFav = p => FAVORITES.includes(p.slug) || p.categories.includes('Favorites');
+const favRank = p => { const i = FAVORITES.indexOf(p.slug); return i < 0 ? (isFav(p) ? FAVORITES.length : 1e9) : i; };
+PROJECTS.sort((a, b) => favRank(a) - favRank(b));   // favorites first in PAPO's order, then everything else by release (sort is stable)
+if (ORDER.length) { const r = p => { const i = ORDER.indexOf(p.slug); return i < 0 ? 1e9 : i; }; PROJECTS.sort((a, b) => r(a) - r(b)); }   // PAPO's dragged order from the control page wins
+const SIZES = [[800,900],[1600,900],[900,900],[800,1000],[1600,900]];
+PROJECTS.forEach((p,i) => {
+  if (FAVORITES.includes(p.slug) && !p.categories.includes('Favorites')) p.categories.push('Favorites');
+  if (!p.assets.length) p.assets = [ph(i, 0, 1600, 900)];   // no material yet: one generated stand-in
+  else if (!p.assets.some(a => typeof a === 'string')) p.assets.unshift(ph(i, 0, 1600, 900));   // no photos yet: generated stand-in hero
+  p.img = p.thumb || p.assets.find(a => typeof a === 'string');
+  p.focus = p.focus || '50% 50%';
+});
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const $ = id => document.getElementById(id);
+const list = $('list'), panel = $('panel'), fbtn = $('fbtn');
+let active = null;   // All is the default view, in PAPO's order (ORDER)
+
+/* ---------- list ---------- */
+list.innerHTML = PROJECTS.map(p =>
+  `<li data-slug="${esc(p.slug)}"><a href="#${esc(p.slug)}"><span class="cn">${esc(p.client)}:</span> <span class="pn">${esc(p.project)}</span></a></li>`
+).join('');
+const rows = new Map([...list.children].map(li => [li.dataset.slug, li]));
+
+/* ---------- filter: matching rows move to the top, the rest stay below, faded; only matching bubbles show ---------- */
+panel.innerHTML = ['All', ...CATEGORIES].map(c =>
+  `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===(active||'All')}">${esc(c)}</button>`).join('');
+fbtn.addEventListener('click', () => {
+  const open = panel.hidden; panel.hidden = !open; fbtn.setAttribute('aria-expanded', open);
+});
+document.addEventListener('click', e => {
+  if (!panel.hidden && !e.target.closest('.filter')) { panel.hidden = true; fbtn.setAttribute('aria-expanded', false); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; fbtn.setAttribute('aria-expanded', false); fbtn.focus(); }
+});
+panel.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  active = b.dataset.cat === 'All' ? null : b.dataset.cat;
+  panel.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('flabel').textContent = active || '';
+  applyFilter();
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyFilter(still) {
+  const first = new Map([...rows].map(([k, li]) => [k, li.getBoundingClientRect().top]));
+  const hit = p => !active || p.categories.includes(active);
+  const order = [...PROJECTS.filter(hit), ...PROJECTS.filter(p => !hit(p))];
+  order.forEach(p => { const li = rows.get(p.slug); li.classList.toggle('off', !hit(p)); li.hidden = active === 'Favorites' && !hit(p); list.appendChild(li); });   // Favorites drops the rest; other filters gray them out
+  balls.forEach(b => b.el.classList.toggle('off', !hit(b.p)));
+  if (reduce || still) return;
+  rows.forEach((li, k) => {              // FLIP: slide rows to their new place
+    const dy = first.get(k) - li.getBoundingClientRect().top;
+    if (dy) li.animate([{transform:`translateY(${dy}px)`},{transform:'none'}], {duration:520, easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
+}
+
+/* ---------- floating circles: straight lines, bounce off the edges ---------- */
+const SPEED = 42;                          // pixels per second
+const balls = PROJECTS.map((p, i) => {
+  const el = document.createElement('a');
+  el.className = 'c'; el.href = '#' + p.slug; el.tabIndex = -1;
+  el.innerHTML = `<span class="in" style="background-image:url('${p.img}');background-position:${esc(p.focus)}"></span>`;
+  if (i % 2) el.classList.add('fg');                  // alternate: half above the list, half behind
+  $('circles').appendChild(el);
+  const ang = (i * 137.5 + 20) * Math.PI / 180;
+  const sp = SPEED * (0.75 + ((i * 7) % 5) / 8);
+  return {el, p, x: 0, y: 0, ph: i * 1.7, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, d: 0, paused: false};
+});
+if (active) { $('flabel').textContent = active; applyFilter(true); }   // open on the default filter
+let W = 0, H = 0;
+function size() {
+  W = innerWidth; H = innerHeight;
+  const d = Math.round(Math.min(96, Math.max(54, W * 0.075)));
+  const k = (Math.min(W, H) * 0.85) / d;     // hovered bubble grows to ~85% of the shorter screen side
+  balls.forEach(b => { b.d = d; b.el.style.setProperty('--d', d + 'px'); b.el.style.setProperty('--k', k.toFixed(2));
+    b.x = Math.min(Math.max(b.x, 0), W - d); b.y = Math.min(Math.max(b.y, 0), H - d); });
+}
+size();
+balls.forEach((b, i) => {                  // spread starting points on a loose grid
+  const cols = 4, rowsN = Math.ceil(balls.length / cols);
+  b.x = ((i % cols) + 0.2 + ((i * 31) % 10) / 16) * (W - b.d) / cols;
+  b.y = (Math.floor(i / cols) + 0.2 + ((i * 17) % 10) / 16) * (H - b.d) / rowsN;
+});
+addEventListener('resize', size);
+const JIG = 2.5;                           // jiggle size in px while a project is hovered
+let hot = null;
+const place = (b, jx = 0, jy = 0) => { b.el.style.transform = `translate3d(${b.x + jx}px,${b.y + jy}px,0)`; };
+let last = performance.now();
+const PACE = reduce ? 0.35 : 1;            // reduced-motion setting on: drift slowly instead of stopping
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!document.body.classList.contains('inner')) balls.forEach(b => {
+    if (hot) {                             // a project is hovered: nothing drifts, the others jiggle in place
+      if (b === hot) place(b);
+      else { const t = now / 1000 * 9 + b.ph; place(b, Math.sin(t) * JIG, Math.cos(t * 1.3) * JIG); }
+      return;
+    }
+    b.x += b.vx * dt * PACE; b.y += b.vy * dt * PACE;
+    if (b.x <= 0) { b.x = 0; b.vx = Math.abs(b.vx); } else if (b.x >= W - b.d) { b.x = W - b.d; b.vx = -Math.abs(b.vx); }
+    if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); } else if (b.y >= H - b.d) { b.y = H - b.d; b.vy = -Math.abs(b.vy); }
+    place(b);
+  });
+  requestAnimationFrame(tick);
+}
+balls.forEach(place);
+requestAnimationFrame(tick);
+
+/* hover a row (or a bubble): that bubble grows in place and stops; the rest stop and jiggle */
+const bySlug = new Map(balls.map(b => [b.p.slug, b]));
+const spot = (slug, on, fromRow) => { const b = bySlug.get(slug); if (!b) return;
+  if (!on && hot !== b) return;
+  if (hot && hot !== b) hot.el.classList.remove('hot');
+  hot = on ? b : null;
+  b.el.classList.toggle('hot', on);
+  document.body.classList.toggle('hovering', on);
+  document.body.classList.toggle('row-hover', on && fromRow);
+  if (!on) balls.forEach(x => place(x));
+};
+/* hover effects are for a real mouse only: on phones a tap goes straight to the project
+   (touch fires fake hover events, which used to freeze the bubbles and need a second tap) */
+const mouse = e => e.pointerType === 'mouse';
+list.addEventListener('pointerover', e => { const li = e.target.closest('li'); if (li && mouse(e)) spot(li.dataset.slug, true, true); });
+list.addEventListener('pointerout',  e => { const li = e.target.closest('li'); if (li && mouse(e) && !li.contains(e.relatedTarget)) spot(li.dataset.slug, false); });
+list.addEventListener('focusin',  e => { const li = e.target.closest('li'); if (li && e.target.matches(':focus-visible')) spot(li.dataset.slug, true, true); });
+list.addEventListener('focusout', e => { const li = e.target.closest('li'); if (li) spot(li.dataset.slug, false); });
+balls.forEach(b => {
+  b.el.addEventListener('pointerenter', e => { if (mouse(e)) spot(b.p.slug, true, false); });
+  b.el.addEventListener('pointerleave', e => { if (mouse(e)) spot(b.p.slug, false); });
+});
+
+/* ---------- project page ---------- */
+const bg = (el, q) => { el.style.backgroundImage = `url("${q.img}")`; el.style.backgroundPosition = q.focus; };
+/* Vimeo players can't run inside the claude.ai preview, so there each video shows its loop
+   with a "Watch on Vimeo" link. On the real website set this to true to embed the players. */
+const EMBED_VIMEO = true;
+const vimeoId = v => (String(v).match(/(\d{6,})/) || [])[1];
+function renderProject(p) {
+  const i = PROJECTS.indexOf(p), n = PROJECTS.length;
+  const prev = PROJECTS[(i - 1 + n) % n], next = PROJECTS[(i + 1) % n];   // wraps around at the ends
+  bg($('ptop'), p);
+  $('ptitle').textContent = `${p.client}: ${p.project}`;
+  $('assets').innerHTML = p.assets.map((a, k) => {
+    if (typeof a === 'object') {
+      const id = vimeoId(a.vimeo || ''), label = esc(a.title || p.project + ' video');
+      const ratio = /^\d+\/\d+$/.test(a.ratio || '') ? a.ratio : '16/9';
+      if (id && EMBED_VIMEO) return `<div class="vimeo" style="aspect-ratio:${ratio}"><iframe src="https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${label}"></iframe></div>`;
+      const link = id ? `<a class="watch" href="https://vimeo.com/${id}" target="_blank" rel="noopener">▶ ${label}</a>` : '';
+      if (!a.video) return `<div class="vcard" style="aspect-ratio:${ratio}">${link}</div>`;
+      return `<div class="vwrap"><video src="${esc(a.video)}" poster="${esc(a.poster || '')}" autoplay muted loop playsinline preload="metadata"></video>${link}</div>`;
+    }
+    return /\.(mp4|webm|mov)(\?|$)/i.test(a)
+      ? `<video src="${esc(a)}" autoplay muted loop playsinline></video>`
+      : `<img src="${esc(a)}" alt="${esc(p.project)}, image ${k + 1}" ${k ? 'loading="lazy"' : ''}>`;
+  }).join('');
+  [['pprev', prev, 'Previous'], ['pnext', next, 'Next']].forEach(([id, q, word]) => {
+    const a = $(id); a.href = '#' + q.slug; a.setAttribute('aria-label', `${word} project: ${q.client}: ${q.project}`);
+    bg(a.querySelector('.pb'), q); a.querySelector('.tip').textContent = `${q.client}: ${q.project}`;
+  });
+}
+$('ptop').addEventListener('click', () => { if (!$('fs').hidden) { closeFs(); return; } scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}); });
+
+/* ---------- full screen: click a photo or video; scroll through them all at full size; click the middle, Esc or the top-left bubble to close ---------- */
+let fsList = [], fsAt = 0, fsY = 0;
+const fsItems = () => [...$('assets').querySelectorAll(':scope > img, :scope > video, :scope > .vwrap > video')];
+const fsEls = () => [...$('fsm').children];
+function fsCount() { $('fsc').textContent = fsList.length > 1 ? `${fsAt + 1} / ${fsList.length}` : ''; }
+function openFs(el) {
+  fsList = fsItems(); fsAt = Math.max(0, fsList.indexOf(el)); fsY = scrollY;
+  $('fsm').innerHTML = fsList.map(x => `<div class="fsi">${x.tagName === 'IMG'
+    ? `<img src="${esc(x.getAttribute('src'))}" alt="${esc(x.alt)}">`
+    : `<video src="${esc(x.getAttribute('src'))}" poster="${esc(x.getAttribute('poster') || '')}" autoplay muted loop playsinline preload="metadata"></video>`}</div>`).join('');
+  $('fs').hidden = false; document.body.classList.add('fs');
+  $('fs').scrollTop = fsAt * $('fs').clientHeight; fsCount(); $('fs').focus({preventScroll: true});
+}
+function closeFs(restore = true) {
+  if ($('fs').hidden) return;
+  const back = fsList[fsAt];
+  $('fs').hidden = true; $('fsm').innerHTML = ''; document.body.classList.remove('fs');
+  if (restore === true) { scrollTo(0, fsY); back?.scrollIntoView?.({block: 'center'}); }
+}
+const goFs = i => { if (!fsList.length) return; fsAt = Math.max(0, Math.min(fsList.length - 1, i)); $('fs').scrollTo({top: fsAt * $('fs').clientHeight, behavior: reduce ? 'auto' : 'smooth'}); fsCount(); };
+$('fs').addEventListener('scroll', () => { const i = Math.round($('fs').scrollTop / $('fs').clientHeight); if (i !== fsAt && i < fsList.length) { fsAt = i; fsCount(); } }, {passive: true});
+$('assets').addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const el = e.target.closest('img, video'); if (el && fsItems().includes(el)) openFs(el);
+});
+let fsSwiped = false;
+$('fs').addEventListener('click', e => {
+  if (fsSwiped) { fsSwiped = false; return; }
+  const x = e.clientX / innerWidth;   // left edge: previous, right edge: next, middle: close
+  if (x < .22) goFs(fsAt - 1); else if (x > .78) goFs(fsAt + 1); else closeFs();
+});
+document.addEventListener('keydown', e => {
+  if ($('fs').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeFs(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); goFs(fsAt + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goFs(fsAt - 1); }
+});
+let fsX = null, fsYp = 0;
+$('fs').addEventListener('pointerdown', e => { fsX = e.pointerType === 'mouse' ? null : e.clientX; fsYp = e.clientY; });
+$('fs').addEventListener('pointerup', e => { if (fsX == null) return; const dx = e.clientX - fsX, dy = e.clientY - fsYp; fsX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { fsSwiped = true; setTimeout(() => fsSwiped = false, 400); goFs(fsAt + (dx < 0 ? 1 : -1)); } });
+$('fs').addEventListener('pointercancel', () => { fsX = null; });
+addEventListener('hashchange', () => closeFs(false));
+
+/* ---------- routing: #about, #<project-slug>, or the landing page ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const p = PROJECTS.find(x => x.slug === h);
+  $('aboutv').hidden = h !== 'about';
+  $('project').hidden = !p;
+  document.body.classList.toggle('inner', h === 'about' || !!p);
+  document.body.classList.toggle('proj', !!p);
+  $('me').href = (h === 'about' || p) ? '#' : '#about';     // green dot: about from the landing page, home from anywhere else
+  $('me').setAttribute('aria-label', (h === 'about' || p) ? 'Back to all projects' : 'About and contact');
+  if (p) renderProject(p);
+  if (hot) spot(hot.p.slug, false);
+  scrollTo(0, 0);
+  last = performance.now();
+}
+addEventListener('hashchange', route);
+addEventListener('pageshow', () => { if (hot) spot(hot.p.slug, false); last = performance.now(); });
+route();
+}
+</script>
+</body>
+</html>
