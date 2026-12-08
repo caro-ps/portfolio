@@ -6,7 +6,7 @@
 <title>Carolina Perez-Siam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, confident, the work speaks; the page is a white wall in a gallery.
    IDEA: a screensaver left running on a studio monitor: project discs drift and bounce.
@@ -19,7 +19,7 @@
 :root[data-sky=day]{color-scheme:light}:root[data-sky=night]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 clamp(17px,2.1vw,26px)/1.32 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color 1.2s,color 1.2s}
+body{margin:0;background:var(--bg);color:var(--ink);font:100 clamp(17px,2.1vw,26px)/1.32 Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color 1.2s,color 1.2s}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #1faa4a;outline-offset:3px;border-radius:4px}
@@ -28,6 +28,7 @@ button{font:inherit;color:inherit}
 .me{position:fixed;top:clamp(16px,3vw,40px);right:clamp(16px,3vw,44px);z-index:10;display:flex;align-items:center;gap:.4em;padding:6px 0;min-height:44px}
 .me:hover .nm{text-decoration:underline;text-underline-offset:4px}
 .dot{font-size:1em;line-height:1}
+.filter[hidden]{display:none}
 .filter{position:fixed;top:clamp(16px,3vw,40px);left:clamp(16px,3vw,44px);z-index:10;display:flex;align-items:center;gap:12px}
 .fbtn{width:48px;height:48px;border:0;border-radius:6px;background:var(--chip);display:grid;place-items:center;cursor:pointer}
 .fbtn svg{width:30px;height:30px}
@@ -67,7 +68,7 @@ body.row-hover .c.hot{pointer-events:none}
 .back-link{display:inline-block;font-size:16px;color:var(--mute);margin-bottom:28px;min-height:44px;padding-top:10px}
 .back-link:hover{color:var(--ink)}
 .hero{width:100%;aspect-ratio:16/9;border-radius:4px;background:center/cover no-repeat}
-.view h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:500;margin:28px 0 8px;text-wrap:balance}
+.view h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:100;margin:28px 0 8px;text-wrap:balance}
 .view .meta{font-size:16px;color:var(--mute)}
 .view p{font-size:17px;line-height:1.55;max-width:62ch}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
@@ -105,7 +106,10 @@ body.fs .pnav{z-index:9}
 
 body.inner .c,body.inner main,body.inner .filter{display:none}
 
+/* Inter Thin (100) for the type; small text uses Light (300) so it stays readable */
+.flabel,.chip,.note,.back-link,.view .meta,.view p,.about dl,.watch,.tip,.fscount{font-weight:300}
 @media(max-width:600px){
+  body{font-weight:200}
   .me{font-size:16px}
   .list{font-size:18px}
   .about{grid-template-columns:1fr}
@@ -294,6 +298,9 @@ PROJECTS.forEach((p,i) => {
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const $ = id => document.getElementById(id);
 const list = $('list'), panel = $('panel'), fbtn = $('fbtn');
+/* SHOW_FILTER: false hides the filter menu (plain list of all projects). Filters and their groups stay saved; set true to bring it back. */
+const SHOW_FILTER = false;
+if (!SHOW_FILTER) document.querySelector('.filter')?.setAttribute('hidden', '');
 let active = null;   // All is the default view, in PAPO's order (ORDER)
 
 /* ---------- list ---------- */
