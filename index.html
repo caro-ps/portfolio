@@ -81,7 +81,7 @@ body.row-hover .c.hot{pointer-events:none}
 .phead .pb{width:1.05em;height:1.05em}
 .assets{position:relative;z-index:2;width:min(560px,64vw);margin:0 auto;padding:clamp(110px,16vh,150px) 0 clamp(120px,18vh,200px);display:grid;gap:clamp(16px,2.5vw,32px)}
 .assets img,.assets video{display:block;width:100%;height:auto;background:var(--chip)}
-.vimeo{position:relative;aspect-ratio:16/9;background:#000}
+.vimeo{position:relative;aspect-ratio:16/9;background:#000;justify-self:center}
 .vwrap{position:relative}.vcard{position:relative;background:#111;display:grid;place-items:center}
 .watch{position:absolute;left:12px;bottom:12px;font-size:15px;color:#fff;background:rgba(0,0,0,.6);padding:8px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
 .vcard .watch{position:static;font-size:17px}.watch:hover{background:#000}.vimeo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -250,7 +250,7 @@ const PROJECTS = [
    assets:[{vimeo:'711650035', title:'Bad Bunny: Teaser'}, 'projects/bad-bunny-un-verano-sin-ti/red-shirt-portrait.jpg', 'projects/bad-bunny-un-verano-sin-ti/blue-portrait.jpg', 'projects/bad-bunny-un-verano-sin-ti/diptych.jpg', {video:'projects/bad-bunny-un-verano-sin-ti/spot-15-sun-preview.mp4', poster:'projects/bad-bunny-un-verano-sin-ti/spot-15-sun-poster.jpg', vimeo:'711592740', title:'Bad Bunny: Sky', ratio:'4/3'}, {video:'projects/bad-bunny-un-verano-sin-ti/spot-15-water-preview.mp4', poster:'projects/bad-bunny-un-verano-sin-ti/spot-15-water-poster.jpg', vimeo:'711592308', title:'Bad Bunny: Water', ratio:'4/3'}, {vimeo:'711593153', title:'Bad Bunny: Elements'}, 'projects/bad-bunny-un-verano-sin-ti/ooh-la.jpg', 'projects/bad-bunny-un-verano-sin-ti/ooh-nyc.jpg']},
   {slug:'addison-rae-addison', released:'2025-06', client:'Addison Rae', project:'Addison', categories:['Live Show','Music'],
    thumb:'projects/addison-rae-addison/thumb.jpg', focus:'50% 50%',
-   assets:[{video:'projects/addison-rae-addison/fame-is-a-gun-preview.mp4', poster:'projects/addison-rae-addison/fame-is-a-gun-poster.jpg', vimeo:'1251912898', title:'Addison Rae: Fame is a Gun'}, 'projects/addison-rae-addison/photo-4.jpg', 'projects/addison-rae-addison/photo-2.jpg', 'projects/addison-rae-addison/photo-6.jpg', 'projects/addison-rae-addison/photo-3.jpg', 'projects/addison-rae-addison/photo-5.jpg']},
+   assets:[{video:'projects/addison-rae-addison/fame-is-a-gun-preview.mp4', poster:'projects/addison-rae-addison/fame-is-a-gun-poster.jpg', vimeo:'1251912898', title:'Addison Rae: Fame is a Gun', ratio:'1080/1350'}, 'projects/addison-rae-addison/photo-4.jpg', 'projects/addison-rae-addison/photo-2.jpg', 'projects/addison-rae-addison/photo-6.jpg', 'projects/addison-rae-addison/photo-3.jpg', 'projects/addison-rae-addison/photo-5.jpg']},
   {slug:'bad-bunny-debi-tirar-mas-fotos', released:'2025-01', client:'Bad Bunny', project:'Debí Tirar Más Fotos', categories:['Live Show','Music'],
    thumb:'projects/bad-bunny-debi-tirar-mas-fotos/thumb.jpg', focus:'50% 45%',
    assets:['projects/bad-bunny-debi-tirar-mas-fotos/photo-1.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-4.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-5.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-7.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-6.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-2.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-8.jpg', 'projects/bad-bunny-debi-tirar-mas-fotos/photo-3.jpg']},
@@ -264,7 +264,7 @@ const PROJECTS = [
    assets:['projects/charli-xcx-troye-sivan-sweat/photo-1.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-2.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-3.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-4.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-5.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-6.jpg', 'projects/charli-xcx-troye-sivan-sweat/photo-7.jpg']},
   {slug:'doja-cat-scarlet', released:'2023-09', client:'Doja Cat', project:'Scarlet', categories:['Live Show','Music'],
    thumb:'projects/doja-cat-scarlet/thumb.jpg', focus:'50% 30%',
-   assets:['projects/doja-cat-scarlet/photo-1.jpg', {video:'projects/doja-cat-scarlet/scarlet-experience-preview.mp4', poster:'projects/doja-cat-scarlet/scarlet-experience-poster.jpg', vimeo:'1144939287', title:'Doja Cat X Scarlet Experience'}, 'projects/doja-cat-scarlet/photo-2.jpg', 'projects/doja-cat-scarlet/photo-3.jpg', 'projects/doja-cat-scarlet/photo-4.jpg', 'projects/doja-cat-scarlet/photo-5.jpg', 'projects/doja-cat-scarlet/photo-6.jpg', 'projects/doja-cat-scarlet/photo-7.jpg', 'projects/doja-cat-scarlet/photo-8.jpg']},
+   assets:['projects/doja-cat-scarlet/photo-1.jpg', {video:'projects/doja-cat-scarlet/scarlet-experience-preview.mp4', poster:'projects/doja-cat-scarlet/scarlet-experience-poster.jpg', vimeo:'1144939287', title:'Doja Cat X Scarlet Experience', ratio:'1080/1920'}, 'projects/doja-cat-scarlet/photo-2.jpg', 'projects/doja-cat-scarlet/photo-3.jpg', 'projects/doja-cat-scarlet/photo-4.jpg', 'projects/doja-cat-scarlet/photo-5.jpg', 'projects/doja-cat-scarlet/photo-6.jpg', 'projects/doja-cat-scarlet/photo-7.jpg', 'projects/doja-cat-scarlet/photo-8.jpg']},
   {slug:'travis-scott-fcb-x-spotify', released:'2025-05', client:'Travis Scott', project:'FCB x Spotify', categories:['Live Show','Sports','Music'],
    thumb:'projects/travis-scott-fcb-x-spotify/thumb.jpg', focus:'50% 50%',
    assets:[{vimeo:'1087176336', title:'Travis Scott: FCB Takeover Campaign Film'}, 'projects/travis-scott-fcb-x-spotify/photo-6.jpg', 'projects/travis-scott-fcb-x-spotify/photo-3.jpg', 'projects/travis-scott-fcb-x-spotify/photo-5.jpg', 'projects/travis-scott-fcb-x-spotify/photo-4.jpg', {vimeo:'1092205087', title:'Travis Scott: FCB Collab Performance'}]},
@@ -431,7 +431,8 @@ function renderProject(p) {
     if (typeof a === 'object') {
       const id = vimeoId(a.vimeo || ''), label = esc(a.title || p.project + ' video');
       const ratio = /^\d+\/\d+$/.test(a.ratio || '') ? a.ratio : '16/9';
-      if (id && EMBED_VIMEO) return `<div class="vimeo" style="aspect-ratio:${ratio}"><iframe src="https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${label}"></iframe></div>`;
+      const [rw, rh] = ratio.split('/');   // tall videos: box matches the video and stays within the screen height
+      if (id && EMBED_VIMEO) return `<div class="vimeo" data-vid="${id}" style="aspect-ratio:${ratio};width:min(100%,calc(86vh * ${rw} / ${rh}));margin:0 auto"><iframe src="https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0&transparent=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${label}"></iframe></div>`;
       const link = id ? `<a class="watch" href="https://vimeo.com/${id}" target="_blank" rel="noopener">▶ ${label}</a>` : '';
       if (!a.video) return `<div class="vcard" style="aspect-ratio:${ratio}">${link}</div>`;
       return `<div class="vwrap"><video src="${esc(a.video)}" poster="${esc(a.poster || '')}" autoplay muted loop playsinline preload="metadata"></video>${link}</div>`;
@@ -440,6 +441,13 @@ function renderProject(p) {
       ? `<video src="${esc(a)}" autoplay muted loop playsinline></video>`
       : `<img src="${esc(a)}" alt="${esc(p.project)}, image ${k + 1}" ${k ? 'loading="lazy"' : ''}>`;
   }).join('');
+  // size each Vimeo box to that video's real shape (asked from Vimeo), so no bars show around it
+  $('assets').querySelectorAll('.vimeo[data-vid]').forEach(box => {
+    fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent('https://vimeo.com/' + box.dataset.vid)}`)
+      .then(r => r.ok ? r.json() : null).then(o => { if (!o || !o.width || !o.height) return;
+        box.style.aspectRatio = `${o.width}/${o.height}`; box.style.width = `min(100%, calc(86vh * ${o.width} / ${o.height}))`; })
+      .catch(() => {});
+  });
   [['pprev', prev, 'Previous'], ['pnext', next, 'Next']].forEach(([id, q, word]) => {
     const a = $(id); a.href = '#' + q.slug; a.setAttribute('aria-label', `${word} project: ${q.client}: ${q.project}`);
     bg(a.querySelector('.pb'), q); a.querySelector('.tip').textContent = `${q.client}: ${q.project}`;
