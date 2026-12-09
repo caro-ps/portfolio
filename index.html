@@ -92,6 +92,14 @@ body.row-hover .c.hot{pointer-events:none}
 .tip{font-size:clamp(15px,1.5vw,19px);white-space:nowrap;background:var(--bg);padding:4px 10px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
 .pnav:hover .tip,.pnav:focus-visible .tip{opacity:1;transform:none}
 body.proj .nm,body.proj .note{display:none}
+/* phones: tapping a bubble or a name opens the bubble like an iris to show the project's first picture */
+#iris{position:fixed;inset:0;z-index:20;background:var(--bg);cursor:pointer}
+#iris[hidden]{display:none}
+#iris img{position:absolute;display:block;transform-origin:0 0;will-change:transform}
+#iris{will-change:clip-path}
+#iris .ilabel{position:absolute;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;padding:0 64px;font-size:18px;mix-blend-mode:difference;color:#fff;pointer-events:none}
+#iris .ilabel small{display:block;font-size:13px;opacity:.75;margin-top:4px;font-weight:300}
+#iris .ix{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:44px;padding:0;cursor:pointer}
 /* full-screen view of one photo or video; the four corner controls stay on top */
 .assets img,.assets .vwrap video,.assets>video{cursor:zoom-in}
 #fs{position:fixed;inset:0;z-index:5;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;cursor:zoom-out}
@@ -169,6 +177,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden) set(); });
 </div>
 
 <div id="circles" aria-hidden="true"></div>
+<div id="iris" hidden role="dialog" aria-modal="true" aria-label="Project preview"><img alt=""><button class="ix" aria-label="Close preview">✕</button><div class="ilabel"></div></div>
 <main id="home"><ul class="list" id="list"></ul></main>
 
 <section id="project" hidden>
@@ -415,6 +424,56 @@ balls.forEach(b => {
   b.el.addEventListener('pointerenter', e => { if (mouse(e)) spot(b.p.slug, true, false); });
   b.el.addEventListener('pointerleave', e => { if (mouse(e)) spot(b.p.slug, false); });
 });
+
+/* ---------- phones: iris reveal (tap a bubble or a name: it opens to the first picture; tap the picture to enter) ---------- */
+let lastPtr = 'mouse', irisP = null, irisRun = null, irisRaf = 0, irisE = 0;
+function animIris(from, to, done) {
+  cancelAnimationFrame(irisRaf);
+  if (reduce) { irisE = to; irisRun(to); done && done(); return; }
+  const t0 = performance.now(), D = 650, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const step = now => { const t = Math.min(1, (now - t0) / D); irisE = from + (to - from) * ease(t); irisRun(irisE);
+    if (t < 1) irisRaf = requestAnimationFrame(step); else done && done(); };
+  irisRaf = requestAnimationFrame(step);
+}
+addEventListener('pointerdown', e => { lastPtr = e.pointerType; }, true);
+const heroOf = p => { const a = p.assets[0];
+  if (typeof a === 'string' && !/\.(mp4|webm|mov)(\?|$)/i.test(a)) return a;
+  if (a && typeof a === 'object' && a.poster) return a.poster;
+  return p.img; };
+function openIris(b) {
+  const p = b.p, ov = $('iris'), img = ov.querySelector('img'), r = b.el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = r.width;
+  irisP = p; ov.querySelector('.ilabel').innerHTML = `${esc(p.client)}: ${esc(p.project)}<small>Tap to open</small>`;
+  img.onload = () => {
+    const W = innerWidth, H = innerHeight, iw = img.naturalWidth, ih = img.naturalHeight;
+    const k = Math.min(W / iw, H / ih), fw = iw * k, fh = ih * k, fx = (W - fw) / 2, fy = (H - fh) / 2;   // final: whole picture on screen
+    Object.assign(img.style, {left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px'});
+    ov.hidden = false; document.body.style.overflow = 'hidden';
+    irisRun = e => {                                             // e: 0 = the bubble, 1 = whole picture
+      const x = cx + (W / 2 - cx) * e, y = cy + (H / 2 - cy) * e, r = d / 2 + (Math.hypot(W, H) / 2 - d / 2) * e;
+      const sc = Math.max(1, 2 * r / Math.min(fw, fh));          // picture always covers the circle until it is full size
+      img.style.transform = `translate(${x - fx - fw * sc / 2}px, ${y - fy - fh * sc / 2}px) scale(${sc})`;
+      ov.style.clipPath = `circle(${r}px at ${x}px ${y}px)`;
+    };
+    animIris(0, 1);
+  };
+  img.src = heroOf(p); if (img.complete && img.naturalWidth) img.onload();
+}
+function closeIris(go) {
+  const ov = $('iris'); if (ov.hidden) return;
+  const done = () => { cancelAnimationFrame(irisRaf); ov.hidden = true; ov.style.clipPath = ''; document.body.style.overflow = ''; };
+  if (go || !irisRun) { done(); return; }
+  animIris(irisE, 0, done);
+}
+$('iris').addEventListener('click', e => {
+  if (e.target.closest('.ix')) { closeIris(false); return; }
+  const p = irisP; closeIris(true); if (p) location.hash = p.slug;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeIris(false); });
+addEventListener('hashchange', () => closeIris(true));
+const touchTap = (e, slug) => { if (lastPtr === 'mouse') return; const b = bySlug.get(slug); if (!b) return; e.preventDefault(); openIris(b); };
+balls.forEach(b => b.el.addEventListener('click', e => touchTap(e, b.p.slug)));
+list.addEventListener('click', e => { const li = e.target.closest('li'); if (li) touchTap(e, li.dataset.slug); });
 
 /* ---------- project page ---------- */
 const bg = (el, q) => { el.style.backgroundImage = `url("${q.img}")`; el.style.backgroundPosition = q.focus; };
