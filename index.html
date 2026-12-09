@@ -166,7 +166,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden) set(); });
 </head>
 <body>
 
-<a class="me" id="me" href="#about" aria-label="About and contact"><span class="nm">Carolina Perez-Siam</span><span class="dot" aria-hidden="true">🟢</span></a>
+<a class="me" id="me" href="#" aria-label="Back to all projects"><span class="nm">Carolina Perez-Siam</span><span class="dot" aria-hidden="true">🟢</span></a>
 
 <div class="filter">
   <button class="fbtn" id="fbtn" aria-expanded="false" aria-controls="panel" aria-label="Filter projects">
@@ -559,15 +559,17 @@ $('fs').addEventListener('pointercancel', () => { fsX = null; });
 addEventListener('hashchange', () => closeFs(false));
 
 /* ---------- routing: #about, #<project-slug>, or the landing page ---------- */
+const SHOW_ABOUT = false;   // About page switched off for now (PAPO 2026-12-09); set true to bring it back, its content is kept below
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = decodeURIComponent(location.hash.slice(1));
+  if (h === 'about' && !SHOW_ABOUT) h = '';
   const p = PROJECTS.find(x => x.slug === h);
   $('aboutv').hidden = h !== 'about';
   $('project').hidden = !p;
   document.body.classList.toggle('inner', h === 'about' || !!p);
   document.body.classList.toggle('proj', !!p);
-  $('me').href = (h === 'about' || p) ? '#' : '#about';     // green dot: about from the landing page, home from anywhere else
-  $('me').setAttribute('aria-label', (h === 'about' || p) ? 'Back to all projects' : 'About and contact');
+  $('me').href = (h === 'about' || p || !SHOW_ABOUT) ? '#' : '#about';     // green dot: about from the landing page, home from anywhere else
+  $('me').setAttribute('aria-label', (h === 'about' || p || !SHOW_ABOUT) ? 'Back to all projects' : 'About and contact');
   if (p) renderProject(p);
   if (hot) spot(hot.p.slug, false);
   scrollTo(0, 0);
